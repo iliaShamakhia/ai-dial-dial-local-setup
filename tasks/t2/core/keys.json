@@ -1,0 +1,12 @@
+{
+  "models": {
+    "gpt-4o": {
+      "upstreams": [
+        {
+          "endpoint": "https://api.openai.com/v1/chat/completions",
+          "key": ""
+        }
+      ]
+    }
+  }
+}
