@@ -1,9 +1,18 @@
+volumes:
+  dial-data:
+
 services:
   themes:
     image: epam/ai-dial-chat-themes:development
 #    platform: linux/amd64
     ports:
       - "3001:8080"
+
+  adapter-dial:
+    image: epam/ai-dial-adapter-dial:development
+    environment:
+      DIAL_URL: "http://core:8080"
+      LOG_LEVEL: "INFO"
 
   chat:
     ports:
@@ -47,13 +56,13 @@ services:
       'JAVA_OPTS': '-Dgflog.config=/opt/settings/gflog.xml'
       'LOG_DIR': '/app/log'
       'STORAGE_DIR': '/app/data'
-      'aidial.config.files': '["/opt/config/config.json"]'
+      'aidial.config.files': '["/opt/config/config.json", "/opt/config/keys.json"]'
       'aidial.storage.overrides': '{ "jclouds.filesystem.basedir": "data" }'
       'aidial.redis.singleServerConfig.address': 'redis://redis:6379'
     depends_on:
       - redis
     volumes:
       - ./settings:/opt/settings
-      - ${DIAL_DIR:-.}/core:/opt/config
-      - ${DIAL_DIR:-.}/core-logs/:/app/log
-      - ${DIAL_DIR:-.}/core-data/:/app/data
+      - ./core:/opt/config
+      - dial-data:/core-logs/:/app/log
+      - dial-data:/core-data/:/app/data

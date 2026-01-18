@@ -1,9 +1,21 @@
 {
   "routes": {},
   "applications": {
-
+    "echo": {
+      "displayName": "My Echo App",
+      "description": "Simple application that repeats user's message",
+      "endpoint": "http://echo:5000/openai/deployments/echo/chat/completions"
+    }
   },
-  "models": {},
+  "models": {
+    "gpt-4o": {
+      "displayName": "GPT 4o",
+      "overrideName": "gpt-4o",
+      "endpoint": "http://adapter-dial-openai:5000/openai/deployments/gpt-4o/chat/completions",
+      "iconUrl": "http://localhost:3001/gpt4.svg",
+      "type": "chat"
+    }
+  },
   "keys": {
     "dial_api_key": {
       "project": "TEST-PROJECT",
@@ -12,9 +24,7 @@
   },
   "roles": {
     "default": {
-      "limits": {
-        "echo": {}
-      }
+      "limits": {}
     }
   }
 }

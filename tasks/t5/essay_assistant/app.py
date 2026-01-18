@@ -33,8 +33,35 @@ class EssayAssistantApplication(ChatCompletion):
         #       Additionally you can change api_key but don't forget to change it in core/config.json and
         #       docker-compose.yml for chat service)
         #   - `api_version="2025-01-01-preview"`
+        client: AsyncDial = AsyncDial(
+            base_url="http://localhost:8080",
+            api_key="dial_api_key",
+            api_version="2025-01-01-preview"
+        )
 
-        client: AsyncDial = None
+        with response.create_single_choice() as choice:
+            chunks = await client.chat.completions.create(
+                deployment_name="claude-3-7-sonnet@20250219",
+                stream=True,
+                messages=[
+                    {
+                        "role": "system",
+                        "content": SYSTEM_PROMPT,
+                    },
+                    {
+                        "role": "user",
+                        "content": request.messages[-1].content
+                    }
+                ],
+            )
+
+            async for chunk in chunks:
+                if chunk.choices and len(chunk.choices) > 0:
+                    delta = chunk.choices[0].delta
+                    if delta and delta.content:
+                        choice.append_content(delta.content)
+
+        #client: AsyncDial = None
 
         #TODO:
         # 1. Create self-closable choice where we return response (you can find this code in echo app)
@@ -56,6 +83,7 @@ app: DIALApp = DIALApp()
 #       - use method `add_chat_completion`
 #       - deployment_name is `essay-assistant`
 #       - impl is `EssayAssistantApplication()`
+app.add_chat_completion(deployment_name="essay-assistant", impl=EssayAssistantApplication())
 
 
 if __name__ == "__main__":
